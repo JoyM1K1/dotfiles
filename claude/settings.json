@@ -2,6 +2,7 @@
   "permissions": {
     "allow": [
       "Bash(git status:*)",
+      "Bash(git commit:*)",
       "Bash(gh pr view:*)",
       "Bash(gh pr diff:*)",
       "Bash(gh pr checks:*)",
@@ -29,7 +30,6 @@
       "mcp__supabase__execute_sql"
     ],
     "ask": [
-      "Bash(git commit:*)",
       "Bash(git push:*)",
       "Bash(gh pr review:*)",
       "Bash(rm:*)",
