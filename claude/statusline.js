@@ -41,8 +41,13 @@ process.stdin.on('end', () => {
     // Context window info from input data
     const contextWindow = data.context_window || {};
     const remainingPercentage = contextWindow.remaining_percentage ?? 100;
-    const inputTokens = contextWindow.current_usage?.input_tokens || 0;
-    const tokenDisplay = formatTokenCount(inputTokens);
+    // total_input_tokens = input + cache_creation + cache_read (current_usage.input_tokens alone excludes cached tokens)
+    const usedTokens = contextWindow.total_input_tokens || 0;
+    const windowSize = contextWindow.context_window_size || 0;
+    const tokenDisplay = windowSize
+      ? `${formatTokenCount(usedTokens)}/${formatTokenCount(windowSize)}`
+      : formatTokenCount(usedTokens);
+    const costDisplay = `$${(data.cost?.total_cost_usd ?? 0).toFixed(2)}`;
 
     // Color coding for remaining percentage
     let percentageColor = '\x1b[32m'; // Green
@@ -51,7 +56,7 @@ process.stdin.on('end', () => {
 
     // Build status line
     const dirDisplay = path.basename(currentDir);
-    const statusLine = `\x1b[93;1m${currentTime}\x1b[0m \x1b[92m${dirDisplay}\x1b[0m [\x1b[94m${model}\x1b[0m] \x1b[95m${outputStyle}\x1b[0m${gitBranch} 💰 ${tokenDisplay} ${percentageColor}${remainingPercentage}% context left\x1b[0m`;
+    const statusLine = `\x1b[93;1m${currentTime}\x1b[0m \x1b[92m${dirDisplay}\x1b[0m [\x1b[94m${model}\x1b[0m] \x1b[95m${outputStyle}\x1b[0m${gitBranch} 💰 ${costDisplay} 🧠 ${tokenDisplay} ${percentageColor}${remainingPercentage}% context left\x1b[0m`;
 
     console.log(statusLine);
   } catch (error) {
